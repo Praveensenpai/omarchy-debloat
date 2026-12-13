@@ -95,8 +95,8 @@ omarchy-debloat --all --aggressive
 | Tier | Mode | Covered Targets |
 | --- | --- | --- |
 | **Default** | Pre-checked / `--all` | Omarchy 3.x & 4.x bloat (`1password-beta`, `1password-cli`, `aether`, `cliamp`, `typora`, `spotify`, `libreoffice-fresh`, `xournalpp`, `signal-desktop`, `pinta`, `obsidian`, `obs-studio`, `kdenlive`, `lazydocker`, `localsend`, `gnome-calculator`, `cups*`, `moonlight-qt`, `omacalc`, `omacut`, `omawrite`, `fantasi`, `flowtunes`, `gliff`, `hype`, `monologue`, `plain`, `signed`, `superwhisper-bin`, `disktree-bin`, `tobi-try`, `pi-coding-agent`, `playwright-cli`, `herdr`, `omarchy-local-ai`, `dotnet-runtime`, `omarchy-themes-loops`, `bolt`, `asdcontrol`) |
-| **Optional** | Unchecked / `--aggressive` | `chromium`, `claude-code` (pkg + launcher/binary/dispatcher), `codex` (`openai-codex` + launcher/mise/dispatcher), `podman`, `papers`, `folio`, `omasnap`, `omaview`, `foot`, `fcitx5-chewing`, `fcitx5-chinese-addons`, `fcitx5-hangul`, `fcitx5-table-extra`, `maplemono-nf-cn-basic`, `noto-fonts-cjk-vf` |
-| **Preserved** | Never touched | `google-chrome`, `docker`, `firefox`, `brave-origin-bin`, `alacritty`, `kitty`, `omarchy-agent-agy.desktop` |
+| **Optional** | Unchecked / `--aggressive` | `chromium`, `claude-code` (pkg + launcher/binary/dispatcher), `codex` (`openai-codex` + launcher/mise/dispatcher), `podman`, `papers`, `folio`, `omasnap`, `omaview`, `foot`, `alacritty`, `fcitx5-chewing`, `fcitx5-chinese-addons`, `fcitx5-hangul`, `fcitx5-table-extra`, `maplemono-nf-cn-basic`, `noto-fonts-cjk-vf` |
+| **Preserved** | Never touched | `google-chrome`, `docker`, `firefox`, `brave-origin-bin`, `kitty`, `omarchy-agent-agy.desktop` |
 
 ---
 

@@ -27,7 +27,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 - **Responsibility**: Core cli logic in src/cli.rs
 - **Imports**: pub use args :: Args 
 
-### `src/domain/catalog.rs` (Role: domain, Lines: 210)
+### `src/domain/catalog.rs` (Role: domain, Lines: 217)
 - **Responsibility**: Core domain logic in src/domain/catalog.rs
 - **Types & Enums**:
   ```rust
@@ -85,9 +85,9 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
   fn remove_agent_target (paths : & UserPaths , id : & str , installed_pkgs : & mut HashSet < String > ,) -> bool
   ```
 
-### `src/infra/desktop.rs` (Role: infra, Lines: 253)
+### `src/infra/desktop.rs` (Role: infra, Lines: 268)
 - **Responsibility**: Core infra logic in src/infra/desktop.rs
-- **Imports**: use crate :: domain :: catalog :: { AUTOSTART_KNOWN_ORPHANS , DESKTOP_ENTRIES_TO_HIDE , DESKTOP_ENTRIES_TO_REMOVE , NPX_STUBS_TO_REMOVE , } , use crate :: domain :: plan :: { extract_exec_binary , inject_no_display , CleanupReport } , use std :: collections :: HashSet , use std :: fs , use std :: path :: { Path , PathBuf } 
+- **Imports**: use crate :: domain :: catalog :: { AUTOSTART_KNOWN_ORPHANS , DESKTOP_ENTRIES_TO_HIDE , DESKTOP_ENTRIES_TO_REMOVE , DESKTOP_ORPHANS_WHEN_PKG_ABSENT , NPX_STUBS_TO_REMOVE , } , use crate :: domain :: plan :: { extract_exec_binary , inject_no_display , CleanupReport } , use std :: collections :: HashSet , use std :: fs , use std :: path :: { Path , PathBuf } 
 - **Types & Enums**:
   ```rust
   pub struct UserPaths

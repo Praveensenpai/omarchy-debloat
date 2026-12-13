@@ -1,6 +1,6 @@
 use crate::domain::catalog::{
     AUTOSTART_KNOWN_ORPHANS, DESKTOP_ENTRIES_TO_HIDE, DESKTOP_ENTRIES_TO_REMOVE,
-    NPX_STUBS_TO_REMOVE,
+    DESKTOP_ORPHANS_WHEN_PKG_ABSENT, NPX_STUBS_TO_REMOVE,
 };
 use crate::domain::plan::{extract_exec_binary, inject_no_display, CleanupReport};
 use std::collections::HashSet;
@@ -69,11 +69,13 @@ fn clean_local_desktop_entries(
         }
     }
 
-    if !installed_pkgs.contains("pi-coding-agent") {
-        let pi_desktop = "omarchy-agent-pi.desktop";
-        let target = paths.local_apps.join(pi_desktop);
+    for &(entry, pkg) in DESKTOP_ORPHANS_WHEN_PKG_ABSENT {
+        if installed_pkgs.contains(pkg) {
+            continue;
+        }
+        let target = paths.local_apps.join(entry);
         if target.exists() && (dry_run || fs::remove_file(&target).is_ok()) {
-            report.desktop_removed.push(pi_desktop.to_string());
+            report.desktop_removed.push(entry.to_string());
         }
     }
 }
@@ -220,6 +222,12 @@ mod tests {
             "[Desktop Entry]\n",
         )
         .expect("write");
+        fs::write(paths.local_apps.join("foot.desktop"), "[Desktop Entry]\n").expect("write");
+        fs::write(
+            paths.local_apps.join("Alacritty.desktop"),
+            "[Desktop Entry]\n",
+        )
+        .expect("write");
         fs::write(
             paths.sys_apps.join("org.gnome.Papers.desktop"),
             "[Desktop Entry]\nName=Document Viewer\n",
@@ -232,18 +240,25 @@ mod tests {
         .expect("write");
         fs::write(paths.local_bin.join("codex"), "#!/bin/sh\n").expect("write");
 
-        let empty_pkgs = HashSet::new();
-        let preview = apply_or_preview_cleanup(&paths, &empty_pkgs, true);
-        assert_eq!(preview.desktop_removed, vec!["Game Vibes.desktop"]);
+        let mut pkgs = HashSet::new();
+        pkgs.insert("alacritty".to_string());
+        let preview = apply_or_preview_cleanup(&paths, &pkgs, true);
+        assert_eq!(
+            preview.desktop_removed,
+            vec!["Game Vibes.desktop", "foot.desktop"]
+        );
         assert_eq!(preview.desktop_hidden, vec!["org.gnome.Papers.desktop"]);
         assert_eq!(preview.autostart_removed, vec!["1password.desktop"]);
         assert_eq!(preview.stubs_removed, vec!["codex"]);
         assert!(preview.state_marked);
         assert!(paths.local_apps.join("Game Vibes.desktop").exists());
+        assert!(paths.local_apps.join("Alacritty.desktop").exists());
 
-        let applied = apply_or_preview_cleanup(&paths, &empty_pkgs, false);
+        let applied = apply_or_preview_cleanup(&paths, &pkgs, false);
         assert_eq!(applied, preview);
         assert!(!paths.local_apps.join("Game Vibes.desktop").exists());
+        assert!(!paths.local_apps.join("foot.desktop").exists());
+        assert!(paths.local_apps.join("Alacritty.desktop").exists());
         assert!(!paths.autostart.join("1password.desktop").exists());
         assert!(!paths.local_bin.join("codex").exists());
         assert!(paths.omarchy_state.join("preinstalls-removed").exists());

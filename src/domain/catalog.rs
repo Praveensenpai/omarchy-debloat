@@ -103,6 +103,7 @@ pub const OPTIONAL_PACKAGES: &[(&str, &str)] = &[
     ("omasnap", "Omarchy screenshot & annotation overlay"),
     ("omaview", "Omarchy image & media viewer"),
     ("foot", "Foot lightweight Wayland terminal"),
+    ("alacritty", "Alacritty GPU-accelerated terminal"),
     ("fcitx5-chewing", "Fcitx5 Traditional Chinese Chewing IME"),
     ("fcitx5-chinese-addons", "Fcitx5 Chinese IME addons"),
     ("fcitx5-hangul", "Fcitx5 Korean Hangul IME"),
@@ -144,6 +145,12 @@ pub const DESKTOP_ENTRIES_TO_REMOVE: &[&str] = &[
     "Game Vibes.desktop",
     "Herdr.desktop",
     "Activity Monitor.desktop",
+];
+
+pub const DESKTOP_ORPHANS_WHEN_PKG_ABSENT: &[(&str, &str)] = &[
+    ("omarchy-agent-pi.desktop", "pi-coding-agent"),
+    ("foot.desktop", "foot"),
+    ("Alacritty.desktop", "alacritty"),
 ];
 
 pub const DESKTOP_ENTRIES_TO_HIDE: &[&str] = &[
