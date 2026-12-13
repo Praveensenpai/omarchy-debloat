@@ -9,22 +9,28 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone)]
 pub struct UserPaths {
+    pub home: PathBuf,
     pub local_apps: PathBuf,
     pub sys_apps: PathBuf,
     pub autostart: PathBuf,
     pub local_bin: PathBuf,
     pub omarchy_state: PathBuf,
+    pub agent_dispatchers: PathBuf,
 }
 
 impl UserPaths {
     pub fn from_env() -> Self {
         let home = PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| "/tmp".to_string()));
+        let omarchy_state = home.join(".local/state/omarchy");
+        let agent_dispatchers = omarchy_state.join("agent-accounts/bin");
         Self {
             local_apps: home.join(".local/share/applications"),
             sys_apps: PathBuf::from("/usr/share/applications"),
             autostart: home.join(".config/autostart"),
             local_bin: home.join(".local/bin"),
-            omarchy_state: home.join(".local/state/omarchy"),
+            omarchy_state,
+            agent_dispatchers,
+            home,
         }
     }
 }
@@ -39,7 +45,7 @@ pub fn apply_or_preview_cleanup(
         let _ = fs::create_dir_all(&paths.local_apps);
     }
 
-    clean_local_desktop_entries(paths, dry_run, &mut report);
+    clean_local_desktop_entries(paths, installed_pkgs, dry_run, &mut report);
     hide_system_desktop_entries(paths, dry_run, &mut report);
     clean_autostart_entries(paths, installed_pkgs, dry_run, &mut report);
     clean_npx_stubs(paths, dry_run, &mut report);
@@ -47,7 +53,12 @@ pub fn apply_or_preview_cleanup(
     report
 }
 
-fn clean_local_desktop_entries(paths: &UserPaths, dry_run: bool, report: &mut CleanupReport) {
+fn clean_local_desktop_entries(
+    paths: &UserPaths,
+    installed_pkgs: &HashSet<String>,
+    dry_run: bool,
+    report: &mut CleanupReport,
+) {
     for entry in DESKTOP_ENTRIES_TO_REMOVE {
         let target = paths.local_apps.join(entry);
         if !target.exists() {
@@ -55,6 +66,14 @@ fn clean_local_desktop_entries(paths: &UserPaths, dry_run: bool, report: &mut Cl
         }
         if dry_run || fs::remove_file(&target).is_ok() {
             report.desktop_removed.push((*entry).to_string());
+        }
+    }
+
+    if !installed_pkgs.contains("pi-coding-agent") {
+        let pi_desktop = "omarchy-agent-pi.desktop";
+        let target = paths.local_apps.join(pi_desktop);
+        if target.exists() && (dry_run || fs::remove_file(&target).is_ok()) {
+            report.desktop_removed.push(pi_desktop.to_string());
         }
     }
 }
@@ -178,11 +197,13 @@ mod tests {
             .as_nanos();
         let root = std::env::temp_dir().join(format!("omarchy-debloat-test-{nanos}"));
         let paths = UserPaths {
+            home: root.clone(),
             local_apps: root.join("local_apps"),
             sys_apps: root.join("sys_apps"),
             autostart: root.join("autostart"),
             local_bin: root.join("local_bin"),
             omarchy_state: root.join("state"),
+            agent_dispatchers: root.join("state/agent-accounts/bin"),
         };
         fs::create_dir_all(&paths.local_apps).expect("mkdir");
         fs::create_dir_all(&paths.sys_apps).expect("mkdir");

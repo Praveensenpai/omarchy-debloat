@@ -1,4 +1,4 @@
-use crate::domain::catalog::Tier;
+use crate::domain::catalog::{TargetKind, Tier};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -6,6 +6,8 @@ pub struct InstalledPackage {
     pub name: String,
     pub description: String,
     pub tier: Tier,
+    pub kind: TargetKind,
+    pub has_pacman_pkg: bool,
     pub size_bytes: u64,
 }
 

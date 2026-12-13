@@ -7,9 +7,10 @@ mod tui;
 use clap::Parser;
 use cli::Args;
 use colored::Colorize;
-use domain::catalog::Tier;
+use domain::catalog::{TargetKind, Tier, AGENT_TARGETS};
 use domain::plan::{InstalledPackage, PurgeSummary};
 use error::AppError;
+use infra::agent::{remove_agent_target, scan_agent_targets};
 use infra::desktop::{apply_or_preview_cleanup, UserPaths};
 use infra::omarchy::run_omarchy_helpers;
 use infra::pacman::{ensure_sudo, query_installed_set, remove_package, scan_targets};
@@ -34,28 +35,31 @@ fn main() {
 fn run() -> Result<(), AppError> {
     let start = Instant::now();
     let args = Args::parse();
-    configure_colors(args.no_color, args.json);
+    let color = configure_colors(args.no_color, args.json);
 
     let show_tty = std::io::stderr().is_terminal() && !args.json;
     if !args.json {
         print_header(env!("CARGO_PKG_VERSION"));
     }
 
-    let spinner = create_spinner("Scanning pacman database...", show_tty);
+    let paths = UserPaths::from_env();
+    let spinner = create_spinner("Scanning packages & agent launchers...", show_tty);
     let installed_result = query_installed_set();
     spinner.finish_and_clear();
     let mut installed_set = installed_result?;
-    let packages = scan_targets(&installed_set);
+
+    let mut targets = scan_targets(&installed_set);
+    targets.extend(scan_agent_targets(&paths, &installed_set));
 
     if args.list {
-        return handle_list_mode(&args, &packages);
+        return handle_list_mode(&args, &targets);
     }
 
     if !args.json {
-        print_scan_counts(&packages);
+        print_scan_counts(&targets);
     }
 
-    let selected = choose_targets(&args, &packages)?;
+    let selected = choose_targets(&args, &targets, color)?;
     if args.dry_run {
         return handle_dry_run(&args, selected, &installed_set, start);
     }
@@ -83,6 +87,7 @@ fn handle_list_mode(args: &Args, packages: &[InstalledPackage]) -> Result<(), Ap
 fn choose_targets(
     args: &Args,
     packages: &[InstalledPackage],
+    color: bool,
 ) -> Result<Vec<InstalledPackage>, AppError> {
     if args.all || args.yes || args.dry_run {
         return Ok(packages
@@ -96,7 +101,7 @@ fn choose_targets(
         return Ok(Vec::new());
     }
 
-    select_packages_interactive(packages)
+    select_packages_interactive(packages, color)
 }
 
 fn handle_dry_run(
@@ -108,6 +113,11 @@ fn handle_dry_run(
     let mut simulated_set = installed_set.clone();
     for pkg in &selected {
         simulated_set.remove(&pkg.name);
+        if pkg.kind == TargetKind::Agent {
+            if let Some(spec) = AGENT_TARGETS.iter().find(|s| s.id == pkg.name) {
+                simulated_set.remove(spec.pacman_pkg);
+            }
+        }
     }
 
     let paths = UserPaths::from_env();
@@ -138,14 +148,13 @@ fn execute_purge(
     installed_set: &mut HashSet<String>,
     start: Instant,
 ) -> Result<(), AppError> {
-    if !selected.is_empty() {
+    if selected.iter().any(|p| p.has_pacman_pkg) {
         ensure_sudo()?;
     }
 
-    let show_tty = std::io::stderr().is_terminal() && !args.json;
-    let (removed, failed) = remove_selected_packages(selected, installed_set, show_tty, args.json);
-
     let paths = UserPaths::from_env();
+    let (removed, failed) = remove_selected_targets(selected, &paths, installed_set, args);
+
     let mut cleanup = apply_or_preview_cleanup(&paths, installed_set, false);
     cleanup.shell_restarted = run_omarchy_helpers(&paths.local_apps);
 
@@ -166,24 +175,25 @@ fn execute_purge(
     Ok(())
 }
 
-fn remove_selected_packages(
+fn remove_selected_targets(
     selected: &[InstalledPackage],
+    paths: &UserPaths,
     installed_set: &mut HashSet<String>,
-    show_tty: bool,
-    json_mode: bool,
+    args: &Args,
 ) -> (Vec<InstalledPackage>, Vec<String>) {
     if selected.is_empty() {
         return (Vec::new(), Vec::new());
     }
 
-    if !json_mode {
+    if !args.json {
         println!(
             "\n{} {}",
-            "Removing packages".bold(),
+            "Removing targets".bold(),
             format!("[{}]", selected.len()).dimmed()
         );
     }
 
+    let show_tty = std::io::stderr().is_terminal() && !args.json;
     let pb = create_progress_bar(selected.len() as u64, show_tty);
     let mut removed = Vec::new();
     let mut failed = Vec::new();
@@ -191,28 +201,14 @@ fn remove_selected_packages(
     for pkg in selected {
         pb.set_message(pkg.name.clone());
         let step_start = Instant::now();
-        if remove_package(&pkg.name) {
-            installed_set.remove(&pkg.name);
-            let dur = format_duration_ms(step_start.elapsed().as_millis());
-            if !json_mode {
-                pb.println(format!(
-                    "  {} {:<24} {:>9}  {}",
-                    "✓".green().bold(),
-                    pkg.name.bold(),
-                    format_bytes(pkg.size_bytes).dimmed(),
-                    dur.dimmed()
-                ));
-            }
+        let ok = remove_one_target(pkg, paths, installed_set);
+
+        if !args.json {
+            log_target_result(&pb, pkg, ok, step_start.elapsed().as_millis());
+        }
+        if ok {
             removed.push(pkg.clone());
         } else {
-            if !json_mode {
-                pb.println(format!(
-                    "  {} {:<24} {}",
-                    "✗".red().bold(),
-                    pkg.name.bold(),
-                    "failed".red()
-                ));
-            }
             failed.push(pkg.name.clone());
         }
         pb.inc(1);
@@ -220,4 +216,51 @@ fn remove_selected_packages(
 
     pb.finish_and_clear();
     (removed, failed)
+}
+
+fn remove_one_target(
+    pkg: &InstalledPackage,
+    paths: &UserPaths,
+    installed_set: &mut HashSet<String>,
+) -> bool {
+    match pkg.kind {
+        TargetKind::Package => {
+            let removed_pkg = remove_package(&pkg.name);
+            if removed_pkg {
+                installed_set.remove(&pkg.name);
+            }
+            removed_pkg
+        }
+        TargetKind::Agent => remove_agent_target(paths, &pkg.name, installed_set),
+    }
+}
+
+fn log_target_result(
+    pb: &indicatif::ProgressBar,
+    pkg: &InstalledPackage,
+    ok: bool,
+    elapsed_ms: u128,
+) {
+    if ok {
+        let size = if pkg.size_bytes > 0 {
+            format_bytes(pkg.size_bytes)
+        } else {
+            pkg.kind.label().to_string()
+        };
+        let dur = format_duration_ms(elapsed_ms);
+        pb.println(format!(
+            "  {} {:<24} {:>9}  {}",
+            "✓".green().bold(),
+            pkg.name.bold(),
+            size.dimmed(),
+            dur.dimmed()
+        ));
+    } else {
+        pb.println(format!(
+            "  {} {:<24} {}",
+            "✗".red().bold(),
+            pkg.name.bold(),
+            "failed".red()
+        ));
+    }
 }

@@ -29,10 +29,11 @@ fn append_packages_json(out: &mut String, packages: &[InstalledPackage]) {
             out.push(',');
         }
         out.push_str(&format!(
-            "{{\"name\":\"{}\",\"description\":\"{}\",\"tier\":\"{}\",\"size_bytes\":{}}}",
+            "{{\"name\":\"{}\",\"description\":\"{}\",\"tier\":\"{}\",\"kind\":\"{}\",\"size_bytes\":{}}}",
             escape_json(&pkg.name),
             escape_json(&pkg.description),
             pkg.tier.label(),
+            pkg.kind.label(),
             pkg.size_bytes
         ));
     }

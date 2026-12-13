@@ -13,11 +13,38 @@ impl Tier {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum TargetKind {
+    Package,
+    Agent,
+}
+
+impl TargetKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Package => "package",
+            Self::Agent => "agent",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PackageTarget {
     pub name: &'static str,
     pub description: &'static str,
     pub tier: Tier,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AgentTargetSpec {
+    pub id: &'static str,
+    pub pacman_pkg: &'static str,
+    pub desktop_file: &'static str,
+    pub local_bin: &'static str,
+    pub dispatcher_bin: &'static str,
+    pub data_dir_rel: &'static str,
+    pub mise_pkg: Option<&'static str>,
+    pub description: &'static str,
 }
 
 pub const DEFAULT_PACKAGES: &[(&str, &str)] = &[
@@ -70,7 +97,6 @@ pub const DEFAULT_PACKAGES: &[(&str, &str)] = &[
 
 pub const OPTIONAL_PACKAGES: &[(&str, &str)] = &[
     ("chromium", "Chromium web browser"),
-    ("claude-code", "Claude Code CLI"),
     ("podman", "Podman container engine"),
     ("papers", "GNOME Papers document viewer"),
     ("folio", "Omarchy file manager"),
@@ -83,6 +109,29 @@ pub const OPTIONAL_PACKAGES: &[(&str, &str)] = &[
     ("fcitx5-table-extra", "Fcitx5 extra table IMEs"),
     ("maplemono-nf-cn-basic", "Maple Mono NF CN font"),
     ("noto-fonts-cjk-vf", "Noto CJK variable fonts"),
+];
+
+pub const AGENT_TARGETS: &[AgentTargetSpec] = &[
+    AgentTargetSpec {
+        id: "claude-code",
+        pacman_pkg: "claude-code",
+        desktop_file: "omarchy-agent-claude.desktop",
+        local_bin: "claude",
+        dispatcher_bin: "claude",
+        data_dir_rel: ".local/share/claude",
+        mise_pkg: None,
+        description: "Claude Code launcher, binary & dispatcher",
+    },
+    AgentTargetSpec {
+        id: "codex",
+        pacman_pkg: "openai-codex",
+        desktop_file: "omarchy-agent-codex.desktop",
+        local_bin: "codex",
+        dispatcher_bin: "codex",
+        data_dir_rel: ".local/share/mise/installs/codex",
+        mise_pkg: Some("codex"),
+        description: "Codex launcher, mise install & dispatcher",
+    },
 ];
 
 pub const DESKTOP_ENTRIES_TO_REMOVE: &[&str] = &[
@@ -148,6 +197,13 @@ mod tests {
                 seen.insert(target.name),
                 "duplicate package in catalog: {}",
                 target.name
+            );
+        }
+        for agent in AGENT_TARGETS {
+            assert!(
+                seen.insert(agent.id),
+                "duplicate id across package and agent targets: {}",
+                agent.id
             );
         }
     }

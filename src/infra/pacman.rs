@@ -1,4 +1,4 @@
-use crate::domain::catalog::all_package_targets;
+use crate::domain::catalog::{all_package_targets, TargetKind};
 use crate::domain::plan::{parse_pacman_qi_sizes, InstalledPackage};
 use crate::error::AppError;
 use std::collections::{HashMap, HashSet};
@@ -40,12 +40,14 @@ pub fn scan_targets(installed_set: &HashSet<String>) -> Vec<InstalledPackage> {
             name: target.name.to_string(),
             description: target.description.to_string(),
             tier: target.tier,
+            kind: TargetKind::Package,
+            has_pacman_pkg: true,
             size_bytes: sizes.get(target.name).copied().unwrap_or(0),
         })
         .collect()
 }
 
-fn query_package_sizes(names: &[&str]) -> HashMap<String, u64> {
+pub fn query_package_sizes(names: &[&str]) -> HashMap<String, u64> {
     if names.is_empty() {
         return HashMap::new();
     }

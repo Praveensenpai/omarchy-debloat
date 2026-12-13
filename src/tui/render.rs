@@ -1,9 +1,10 @@
-use crate::domain::catalog::Tier;
+use crate::domain::catalog::{TargetKind, Tier};
 use crate::domain::plan::{CleanupReport, InstalledPackage, PurgeSummary};
 use crate::error::AppError;
+use crate::tui::prompt::{format_row, terminal_dimensions, MinimalTheme};
 use crate::tui::theme::{format_bytes, format_duration_ms};
 use colored::Colorize;
-use dialoguer::{theme::ColorfulTheme, MultiSelect};
+use dialoguer::MultiSelect;
 
 pub fn print_header(version: &str) {
     println!(
@@ -58,10 +59,15 @@ pub fn print_package_list(packages: &[InstalledPackage], show_optional: bool) {
 fn print_tier_group(title: &str, items: &[&InstalledPackage]) {
     println!("\n{}", title.bold().cyan());
     for pkg in items {
+        let size_or_kind = if pkg.size_bytes > 0 {
+            format_bytes(pkg.size_bytes)
+        } else {
+            pkg.kind.label().to_string()
+        };
         println!(
             "  {:<24} {:>10}  {}",
             pkg.name.bold(),
-            format_bytes(pkg.size_bytes).dimmed(),
+            size_or_kind.dimmed(),
             pkg.description.dimmed()
         );
     }
@@ -69,20 +75,25 @@ fn print_tier_group(title: &str, items: &[&InstalledPackage]) {
 
 pub fn select_packages_interactive(
     packages: &[InstalledPackage],
+    color: bool,
 ) -> Result<Vec<InstalledPackage>, AppError> {
+    let (rows, cols) = terminal_dimensions();
+    let max_len = rows.saturating_sub(8).clamp(8, 18);
+
     let items: Vec<String> = packages
         .iter()
         .map(|pkg| {
-            let tag = match pkg.tier {
-                Tier::Default => "[default] ".cyan().to_string(),
-                Tier::Optional => "[optional]".yellow().to_string(),
+            let meta = if pkg.size_bytes > 0 {
+                format_bytes(pkg.size_bytes)
+            } else {
+                pkg.kind.label().to_string()
             };
-            format!(
-                "{tag} {:<22} {:>9}  {}",
-                pkg.name.bold(),
-                format_bytes(pkg.size_bytes).dimmed(),
-                pkg.description.dimmed()
-            )
+            let desc = match (pkg.tier, pkg.kind) {
+                (Tier::Optional, TargetKind::Agent) => format!("[agent] {}", pkg.description),
+                (Tier::Optional, TargetKind::Package) => format!("[optional] {}", pkg.description),
+                (Tier::Default, _) => pkg.description.clone(),
+            };
+            format_row(&pkg.name, &meta, &desc, cols)
         })
         .collect();
 
@@ -91,15 +102,13 @@ pub fn select_packages_interactive(
         .map(|pkg| pkg.tier == Tier::Default)
         .collect();
 
-    println!(
-        "\n{} {}",
-        "Select targets".bold(),
-        "(Space: toggle, Enter: confirm, Esc: cancel)".dimmed()
-    );
-
-    let indices = MultiSelect::with_theme(&ColorfulTheme::default())
+    println!();
+    let theme = MinimalTheme { color };
+    let indices = MultiSelect::with_theme(&theme)
+        .with_prompt("Select targets")
         .items(&items)
         .defaults(&defaults)
+        .max_length(max_len)
         .interact_opt()
         .map_err(|_| AppError::Cancelled)?
         .ok_or(AppError::Cancelled)?;

@@ -12,15 +12,19 @@
 > `google-chrome` is excluded from all purge tiers, and `--list` / `--dry-run` run without `sudo`.
 
 ```text
-omarchy-debloat v0.2.0
+omarchy-debloat v0.2.1
 ────────────────────────────────────────────────────────
-! Found 4 default, 2 optional targets (364.8 MiB)
+! Found 4 default, 3 optional targets (364.8 MiB)
 
-Removing packages [4]
+? Select targets (Space toggle · Enter confirm · Esc cancel)
+❯ [✓] pi-coding-agent       125.0 MiB  Pi terminal coding agent
+  [✓] omarchy-themes-loops   39.8 MiB  Live video background loops
+  [ ] claude-code            agent     [agent] Claude Code launcher, binary & dispatcher
+  [ ] codex                  agent     [agent] Codex launcher, mise install & dispatcher
+
+Removing targets [2]
   ✓ pi-coding-agent        125.0 MiB  2.40s
   ✓ omarchy-themes-loops    39.8 MiB  610ms
-  ✓ herdr                   23.7 MiB  840ms
-  ✓ dotnet-runtime          73.6 MiB  910ms
 
 System cleanup
   ✓ Launchers    1 removed, 6 hidden
@@ -28,8 +32,8 @@ System cleanup
   ✓ NPX stubs    1 removed
   ✓ Omarchy      preinstalls marked, shell restarted
 
-Purged 4 package(s) and 9 entry(s) in 5.12s
-  Reclaimed: 262.1 MiB
+Purged 2 package(s) and 9 entry(s) in 3.12s
+  Reclaimed: 164.8 MiB
 ```
 
 ---
@@ -91,8 +95,8 @@ omarchy-debloat --all --aggressive
 | Tier | Mode | Covered Targets |
 | --- | --- | --- |
 | **Default** | Pre-checked / `--all` | Omarchy 3.x & 4.x bloat (`1password-beta`, `1password-cli`, `aether`, `cliamp`, `typora`, `spotify`, `libreoffice-fresh`, `xournalpp`, `signal-desktop`, `pinta`, `obsidian`, `obs-studio`, `kdenlive`, `lazydocker`, `localsend`, `gnome-calculator`, `cups*`, `moonlight-qt`, `omacalc`, `omacut`, `omawrite`, `fantasi`, `flowtunes`, `gliff`, `hype`, `monologue`, `plain`, `signed`, `superwhisper-bin`, `disktree-bin`, `tobi-try`, `pi-coding-agent`, `playwright-cli`, `herdr`, `omarchy-local-ai`, `dotnet-runtime`, `omarchy-themes-loops`, `bolt`, `asdcontrol`) |
-| **Optional** | Unchecked / `--aggressive` | `chromium`, `claude-code`, `podman`, `papers`, `folio`, `omasnap`, `omaview`, `foot`, `fcitx5-chewing`, `fcitx5-chinese-addons`, `fcitx5-hangul`, `fcitx5-table-extra`, `maplemono-nf-cn-basic`, `noto-fonts-cjk-vf` |
-| **Preserved** | Never touched | `google-chrome`, `docker`, `firefox`, `brave-origin-bin`, `alacritty`, `kitty`, `omarchy-agent-*.desktop` |
+| **Optional** | Unchecked / `--aggressive` | `chromium`, `claude-code` (pkg + launcher/binary/dispatcher), `codex` (`openai-codex` + launcher/mise/dispatcher), `podman`, `papers`, `folio`, `omasnap`, `omaview`, `foot`, `fcitx5-chewing`, `fcitx5-chinese-addons`, `fcitx5-hangul`, `fcitx5-table-extra`, `maplemono-nf-cn-basic`, `noto-fonts-cjk-vf` |
+| **Preserved** | Never touched | `google-chrome`, `docker`, `firefox`, `brave-origin-bin`, `alacritty`, `kitty`, `omarchy-agent-agy.desktop` |
 
 ---
 
