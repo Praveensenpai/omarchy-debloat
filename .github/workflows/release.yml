@@ -24,6 +24,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-linux-gnu
+          components: clippy, rustfmt
 
       - name: Setup Rust Cache
         uses: Swatinem/rust-cache@v2
@@ -31,21 +32,31 @@ jobs:
           shared-key: "omarchy-debloat-release"
           save-if: true
 
+      - name: Format & Clippy Check
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+
+      - name: Run Test Suite
+        run: cargo test --all-targets
+
       - name: Build Binary
         run: cargo build --release --target x86_64-unknown-linux-gnu
 
-      - name: Package Archive
+      - name: Package Archive & Checksums
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           mkdir -p dist
           cp target/x86_64-unknown-linux-gnu/release/omarchy-debloat dist/
-          cp README.md LICENSE dist/ 2>/dev/null || true
-          tar -czvf omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz -C dist omarchy-debloat
+          tar -czvf dist/omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz -C dist omarchy-debloat
+          rm -f dist/omarchy-debloat
+          cd dist
+          sha256sum omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz > omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz.sha256
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz
+          files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

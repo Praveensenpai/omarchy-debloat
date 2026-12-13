@@ -1,52 +1,102 @@
-# 🗑️ omarchy-debloat
+# 🗑️ omarchy-debloat — Omarchy 4.x Preinstall & Clutter Purger
 
-Fast interactive & automated Omarchy / DHH preinstalled packages and launchers purge utility written in **Rust** 🦀.
+> **Fast interactive and automated Omarchy preinstalled packages, desktop launchers, autostart entries, and NPX stub purger written in Rust.**
+
+[![Latest Release](https://img.shields.io/github/v/release/Praveensenpai/omarchy-debloat?style=for-the-badge&color=cba6f7)](https://github.com/Praveensenpai/omarchy-debloat/releases)
+[![Rust 2021](https://img.shields.io/badge/Rust-2021%20Edition-DEA584?style=for-the-badge&logo=rust)](https://www.rust-lang.org/)
+[![Platform](https://img.shields.io/badge/Platform-Arch%20%2F%20Omarchy-FCC624?style=for-the-badge&logo=archlinux&logoColor=black)](https://github.com/Praveensenpai/omarchy-debloat)
+[![License](https://img.shields.io/badge/License-MIT-89b4fa?style=for-the-badge)](LICENSE)
+
+> [!TIP]
+> **Safe Defaults · Browser Preserved · Zero-Prompt Inspection**
+> `google-chrome` is excluded from all purge tiers, and `--list` / `--dry-run` run without `sudo`.
+
+```text
+omarchy-debloat v0.2.0
+────────────────────────────────────────────────────────
+! Found 4 default, 2 optional targets (364.8 MiB)
+
+Removing packages [4]
+  ✓ pi-coding-agent        125.0 MiB  2.40s
+  ✓ omarchy-themes-loops    39.8 MiB  610ms
+  ✓ herdr                   23.7 MiB  840ms
+  ✓ dotnet-runtime          73.6 MiB  910ms
+
+System cleanup
+  ✓ Launchers    1 removed, 6 hidden
+  ✓ Autostart    1 orphaned removed
+  ✓ NPX stubs    1 removed
+  ✓ Omarchy      preinstalls marked, shell restarted
+
+Purged 4 package(s) and 9 entry(s) in 5.12s
+  Reclaimed: 262.1 MiB
+```
 
 ---
 
-### ⚡ Quick One-Liner Installation
+## ✨ Key Features
+
+- **⚡ Single-Shot Pacman Inspection**: Queries `pacman -Qq` and `pacman -Qi` in two batch calls instead of spawning per-package subprocesses.
+- **🎯 Two-Tier Package Catalog**: Separates universal Omarchy bloat (`Default`) from opinionated/core tools (`Optional` via `--aggressive`).
+- **🖥️ Minimal `uv`/`bun`-Style CLI**: Clean single-line completion logs, determinate `indicatif` progress bar, disk-space reclaimed summary, `NO_COLOR`/`--no-color`, and `--json`.
+- **🧹 Launchers & Autostart Cleanup**: Removes leftover `.desktop` files (`Game Vibes.desktop`, `Herdr.desktop`, `omacalc.desktop`, etc.), hides system clutter (`org.gnome.Papers.desktop`, Qt tools, `org.kde.heaptrack.desktop`), and purges broken or orphaned `~/.config/autostart/*.desktop` entries (`1password.desktop`).
+- **🔄 Omarchy 4.x Native Sync**: Cleans NPX stubs (`codex`, `copilot`, `opencode`, `playwright-cli`, `pi`), writes `~/.local/state/omarchy/preinstalls-removed`, and triggers `omarchy-restart-shell` (with fallback to `omarchy-restart-walker`).
+
+---
+
+## 🚀 Quick Start
+
+### 🪄 One-Liner Magic (Recommended)
 
 ```bash
 TAG=$(curl -fsSL https://api.github.com/repos/Praveensenpai/omarchy-debloat/releases/latest | grep '"tag_name"' | sed 's/.*"tag_name": *"\(.*\)".*/\1/') && curl -fsSL "https://raw.githubusercontent.com/Praveensenpai/omarchy-debloat/${TAG}/install.sh" | bash
 ```
 
----
-
-### 🚀 Usage
-
-#### 1. Interactive Mode (Default)
-Select/unselect which preinstalled packages to purge using an interactive terminal checkbox menu:
+### 🛠️ Building From Source
 
 ```bash
+git clone https://github.com/Praveensenpai/omarchy-debloat.git
+cd omarchy-debloat
+cargo build --release
+install -Dm 755 target/release/omarchy-debloat ~/.local/bin/omarchy-debloat
+```
+
+---
+
+## 💻 CLI Usage
+
+```bash
+# Interactive TUI (Default items pre-checked, Optional items unchecked)
 omarchy-debloat
-```
 
-#### 2. Non-Interactive Purge All
-Purge all detected default Omarchy/DHH packages and launchers non-interactively (ideal for automated dotfiles setup):
+# Preview exact removals without sudo or disk writes
+omarchy-debloat --dry-run
+omarchy-debloat --dry-run --aggressive
 
-```bash
-omarchy-debloat --all
-```
-
-#### 3. List Detected Packages
-Scan and list installed preinstalled packages without removing anything:
-
-```bash
+# List installed targets with sizes (supports --json)
 omarchy-debloat --list
+omarchy-debloat --list --aggressive --json
+
+# Non-interactive purge of Default targets only
+omarchy-debloat --all
+
+# Non-interactive purge of Default + Optional targets
+omarchy-debloat --all --aggressive
 ```
 
 ---
 
-### 📦 Purged Target Applications & Components
+## 📦 Target Scope
 
-- **Preinstalled Packages**: `1password-beta`, `spotify`, `libreoffice-fresh`, `signal-desktop`, `obsidian`, `cups`, `kdenlive`, `localsend`, `gnome-calculator`, `moonlight-qt`, `omacalc`, `omacut`, `omawrite`, etc.
-- **Orphaned Desktop Files**: Cleans up leftover `.desktop` launchers in `~/.local/share/applications/`.
-- **Hidden System Launchers**: Injects `NoDisplay=true` to hide cluttering system application menus.
-- **NPX Wrapper Stubs**: Cleans up default NPX stubs (`codex`, `copilot`, `opencode`, `pi`, `playwright-cli`).
-- **Launcher Cleanups**: Executes `omarchy-webapp-remove-all`, `omarchy-tui-remove-all`, `update-desktop-database`, and `omarchy-restart-walker`.
+| Tier | Mode | Covered Targets |
+| --- | --- | --- |
+| **Default** | Pre-checked / `--all` | Omarchy 3.x & 4.x bloat (`1password-beta`, `1password-cli`, `aether`, `cliamp`, `typora`, `spotify`, `libreoffice-fresh`, `xournalpp`, `signal-desktop`, `pinta`, `obsidian`, `obs-studio`, `kdenlive`, `lazydocker`, `localsend`, `gnome-calculator`, `cups*`, `moonlight-qt`, `omacalc`, `omacut`, `omawrite`, `fantasi`, `flowtunes`, `gliff`, `hype`, `monologue`, `plain`, `signed`, `superwhisper-bin`, `disktree-bin`, `tobi-try`, `pi-coding-agent`, `playwright-cli`, `herdr`, `omarchy-local-ai`, `dotnet-runtime`, `omarchy-themes-loops`, `bolt`, `asdcontrol`) |
+| **Optional** | Unchecked / `--aggressive` | `chromium`, `claude-code`, `podman`, `papers`, `folio`, `omasnap`, `omaview`, `foot`, `fcitx5-chewing`, `fcitx5-chinese-addons`, `fcitx5-hangul`, `fcitx5-table-extra`, `maplemono-nf-cn-basic`, `noto-fonts-cjk-vf` |
+| **Preserved** | Never touched | `google-chrome`, `docker`, `firefox`, `brave-origin-bin`, `alacritty`, `kitty`, `omarchy-agent-*.desktop` |
 
 ---
 
-### 📜 License
+## 📜 License
 
 Distributed under the [MIT License](LICENSE).
+© Praveen Senpai ([@Praveensenpai](https://github.com/Praveensenpai))
