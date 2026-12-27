@@ -25,8 +25,22 @@ use tui::render::{
 };
 use tui::theme::{configure_colors, format_bytes, format_duration_ms};
 
+mod self_update;
+
 fn main() {
-    if let Err(err) = run() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).is_some_and(|a| a == "update") {
+        let yes = args.iter().skip(2).any(|a| a == "-y" || a == "--yes");
+        if let Err(err) = self_update::run_update_cli(yes) {
+            eprintln!("{} {}", "✗".red().bold(), err);
+            std::process::exit(1);
+        }
+        return;
+    }
+    let update_rx = self_update::spawn_background_check();
+    let res = run();
+    self_update::report_if_ready(update_rx);
+    if let Err(err) = res {
         eprintln!("{} {}", "✗".red().bold(), err);
         std::process::exit(err.exit_code());
     }
