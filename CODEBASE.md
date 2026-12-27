@@ -188,9 +188,10 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 3. **Persistence / I/O**: Domain logic calls infra for disk/terminal I/O.
 4. **Exit**: Graceful termination with standard exit codes.
 
-## 5. Verification Commands
+## 5. Build, Test & Lint Gates (Not Runtime Verification)
 ```bash
 cargo build --release --target x86_64-unknown-linux-gnu
 cargo test --all-targets
 cargo clippy --all-targets -- -D warnings && cargo fmt --check
+# Gates only; verify changed behavior by running the app/binary/UI.
 ```
