@@ -170,6 +170,19 @@ fn execute_purge(
     installed_set: &mut HashSet<String>,
     start: Instant,
 ) -> Result<(), AppError> {
+    if selected.is_empty() {
+        let summary = PurgeSummary {
+            elapsed_ms: start.elapsed().as_millis(),
+            ..PurgeSummary::default()
+        };
+        if args.json {
+            print_json_summary(&summary, false);
+        } else {
+            println!("{} No targets selected. Nothing modified.", "·".dimmed());
+        }
+        return Ok(());
+    }
+
     if selected.iter().any(|p| p.has_pacman_pkg) {
         ensure_sudo()?;
     }

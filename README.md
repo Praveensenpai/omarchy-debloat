@@ -9,7 +9,7 @@
 
 > [!TIP]
 > **Safe Defaults · Browser Preserved · Zero-Prompt Inspection**
-> `google-chrome` is excluded from all purge tiers, and `--list` / `--dry-run` run without `sudo`.
+> `google-chrome` is excluded from all purge tiers, empty selections make zero modifications (skipping cleanup, state updates, and shell restarts), and `--list` / `--dry-run` run without `sudo`.
 
 ```text
 omarchy-debloat v0.2.1

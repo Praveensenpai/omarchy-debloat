@@ -121,7 +121,7 @@ Entrypoint ──> CLI/Parser ──> Domain Logic ──> Infra/IO
 ### `src/infra.rs` (Role: infra, Lines: 4)
 - **Responsibility**: Core infra logic in src/infra.rs
 
-### `src/main.rs` (Role: general, Lines: 288)
+### `src/main.rs` (Role: general, Lines: 301)
 - **Responsibility**: Core general logic in src/main.rs
 - **Imports**: use clap :: Parser , use cli :: Args , use colored :: Colorize , use domain :: catalog :: { TargetKind , Tier , AGENT_TARGETS } , use domain :: plan :: { InstalledPackage , PurgeSummary } , use error :: AppError , use infra :: agent :: { remove_agent_target , scan_agent_targets } , use infra :: desktop :: { apply_or_preview_cleanup , UserPaths } , use infra :: omarchy :: run_omarchy_helpers , use infra :: pacman :: { ensure_sudo , query_installed_set , remove_package , scan_targets } , use std :: collections :: HashSet , use std :: io :: IsTerminal , use std :: time :: Instant , use tui :: json :: { print_json_list , print_json_summary } , use tui :: progress :: { create_progress_bar , create_spinner } , use tui :: render :: { print_cleanup_report , print_header , print_package_list , print_scan_counts , print_summary , select_packages_interactive , } , use tui :: theme :: { configure_colors , format_bytes , format_duration_ms } 
 
