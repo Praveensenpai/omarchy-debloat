@@ -1,4 +1,4 @@
-# 🗑️ omarchy-debloat — Omarchy 4.x Preinstall & Clutter Purger
+# omarchy-debloat — Omarchy 4.x Preinstall & Clutter Purger
 
 > **Fast interactive and automated Omarchy preinstalled packages, desktop launchers, autostart entries, and NPX stub purger written in Rust.**
 
@@ -38,25 +38,25 @@ Purged 2 package(s) and 9 entry(s) in 3.12s
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- **⚡ Single-Shot Pacman Inspection**: Queries `pacman -Qq` and `pacman -Qi` in two batch calls instead of spawning per-package subprocesses.
-- **🎯 Two-Tier Package Catalog**: Separates universal Omarchy bloat (`Default`) from opinionated/core tools (`Optional` via `--aggressive`).
-- **🖥️ Minimal `uv`/`bun`-Style CLI**: Clean single-line completion logs, determinate `indicatif` progress bar, disk-space reclaimed summary, `NO_COLOR`/`--no-color`, and `--json`.
-- **🧹 Launchers & Autostart Cleanup**: Removes leftover `.desktop` files (`Game Vibes.desktop`, `Herdr.desktop`, `omacalc.desktop`, etc.), hides system clutter (`org.gnome.Papers.desktop`, Qt tools, `org.kde.heaptrack.desktop`), and purges broken or orphaned `~/.config/autostart/*.desktop` entries (`1password.desktop`).
-- **🔄 Omarchy 4.x Native Sync**: Cleans NPX stubs (`codex`, `copilot`, `opencode`, `playwright-cli`, `pi`), writes `~/.local/state/omarchy/preinstalls-removed`, and triggers `omarchy-restart-shell` (with fallback to `omarchy-restart-walker`).
+- **Single-Shot Pacman Inspection**: Queries `pacman -Qq` and `pacman -Qi` in two batch calls instead of spawning per-package subprocesses.
+- **Two-Tier Package Catalog**: Separates universal Omarchy bloat (`Default`) from opinionated/core tools (`Optional` via `--aggressive`).
+- **Minimal `uv`/`bun`-Style CLI**: Clean single-line completion logs, determinate `indicatif` progress bar, disk-space reclaimed summary, `NO_COLOR`/`--no-color`, and `--json`.
+- **Launchers & Autostart Cleanup**: Removes leftover `.desktop` files (`Game Vibes.desktop`, `Herdr.desktop`, `omacalc.desktop`, etc.), hides system clutter (`org.gnome.Papers.desktop`, Qt tools, `org.kde.heaptrack.desktop`), and purges broken or orphaned `~/.config/autostart/*.desktop` entries (`1password.desktop`).
+- **Omarchy 4.x Native Sync**: Cleans NPX stubs (`codex`, `copilot`, `opencode`, `playwright-cli`, `pi`), writes `~/.local/state/omarchy/preinstalls-removed`, and triggers `omarchy-restart-shell` (with fallback to `omarchy-restart-walker`).
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
-### 🪄 One-Liner Magic (Recommended)
+### One-Liner Magic (Recommended)
 
 ```bash
 TAG=$(curl -fsSL https://api.github.com/repos/Praveensenpai/omarchy-debloat/releases/latest | grep '"tag_name"' | sed 's/.*"tag_name": *"\(.*\)".*/\1/') && curl -fsSL "https://raw.githubusercontent.com/Praveensenpai/omarchy-debloat/${TAG}/install.sh" | bash
 ```
 
-### 🛠️ Building From Source
+### Building From Source
 
 ```bash
 git clone https://github.com/Praveensenpai/omarchy-debloat.git
@@ -67,7 +67,7 @@ install -Dm 755 target/release/omarchy-debloat ~/.local/bin/omarchy-debloat
 
 ---
 
-## 💻 CLI Usage
+## CLI Usage
 
 ```bash
 # Interactive TUI (Default items pre-checked, Optional items unchecked)
@@ -90,7 +90,7 @@ omarchy-debloat --all --aggressive
 
 ---
 
-## 📦 Target Scope
+## Target Scope
 
 | Tier | Mode | Covered Targets |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ omarchy-debloat --all --aggressive
 
 ---
 
-## 📜 License
+## License
 
 Distributed under the [MIT License](LICENSE).
 © Praveen Senpai ([@Praveensenpai](https://github.com/Praveensenpai))
