@@ -1,6 +1,6 @@
 [package]
 name = "omarchy-debloat"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2021"
 authors = ["Praveen Senpai <pvnt20@gmail.com>"]
 description = "Fast interactive & automated Omarchy/DHH preinstalled packages and launchers purge utility written in Rust"
@@ -8,6 +8,7 @@ repository = "https://github.com/Praveensenpai/omarchy-debloat"
 license = "MIT"
 
 [dependencies]
+koushin = { git = "https://github.com/Praveensenpai/koushin.git", tag = "v0.1.0" }
 clap = { version = "4.5", features = ["derive"] }
 colored = "2.1"
 dialoguer = "0.11"

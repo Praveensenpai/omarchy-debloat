@@ -246,6 +246,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "koushin"
+version = "0.1.0"
+source = "git+https://github.com/Praveensenpai/koushin.git?tag=v0.1.0#8f876b74454933b670737cb2b41bd66ae239322e"
+
+[[package]]
 name = "lazy_static"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -271,12 +276,13 @@ checksum = "830b246a0e5f20af87141b25c173cd1b609bd7779a4617d6ec582abaf90870f3"
 
 [[package]]
 name = "omarchy-debloat"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "clap",
  "colored",
  "dialoguer",
  "indicatif",
+ "koushin",
 ]
 
 [[package]]

@@ -25,21 +25,29 @@ use tui::render::{
 };
 use tui::theme::{configure_colors, format_bytes, format_duration_ms};
 
-mod self_update;
+const UPDATE: koushin::UpdateConfig = koushin::UpdateConfig::new(
+    "Praveensenpai/omarchy-debloat",
+    "omarchy-debloat",
+    env!("CARGO_PKG_VERSION"),
+    "OMARCHY_DEBLOAT_NO_UPDATE_CHECK",
+)
+.with_preferred_asset(koushin::PreferredAsset::linux_x86_64(
+    "omarchy-debloat-x86_64-unknown-linux-gnu.tar.gz",
+));
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).is_some_and(|a| a == "update") {
         let yes = args.iter().skip(2).any(|a| a == "-y" || a == "--yes");
-        if let Err(err) = self_update::run_update_cli(yes) {
+        if let Err(err) = koushin::run_update_cli(&UPDATE, yes) {
             eprintln!("{} {}", "✗".red().bold(), err);
             std::process::exit(1);
         }
         return;
     }
-    let update_rx = self_update::spawn_background_check();
+    let update_rx = koushin::spawn_background_check(&UPDATE);
     let res = run();
-    self_update::report_if_ready(update_rx);
+    koushin::report_if_ready(&UPDATE, update_rx);
     if let Err(err) = res {
         eprintln!("{} {}", "✗".red().bold(), err);
         std::process::exit(err.exit_code());
