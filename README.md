@@ -17,6 +17,14 @@
 
 ---
 
+## <img src="https://api.iconify.design/lucide/play-circle.svg?color=%23cba6f7" width="18" height="18" align="absmiddle" /> Showcase
+
+<div align="center">
+  <img src="assets/showcase.gif" alt="omarchy-debloat showcase" width="820" />
+</div>
+
+---
+
 ## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%23cba6f7" width="18" height="18" align="absmiddle" /> Features
 
 | | Feature | What it does |
